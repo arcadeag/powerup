@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power Up Starter — Arcade</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #0C0C0B;
+  --black-2: #141413;
+  --black-3: #1C1C1A;
+  --white: #F0EDE6;
+  --white-dim: rgba(240,237,230,0.55);
+  --white-faint: rgba(240,237,230,0.2);
+  --accent: #C8FF00;
+  --accent-dim: rgba(200,255,0,0.1);
+  --accent-border: rgba(200,255,0,0.22);
+  --border: rgba(240,237,230,0.08);
+  --border-mid: rgba(240,237,230,0.14);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+html { background: var(--black); scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; font-weight: 400; color: var(--white); background: var(--black); overflow-x: hidden; }
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 1.25rem 2rem;
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(12,12,11,0.9); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--white); text-decoration: none; letter-spacing: -0.02em; }
+.nav-logo span { color: var(--accent); }
+.nav-cta { font-size: 13px; font-weight: 500; color: var(--black); background: var(--accent); padding: 8px 20px; border-radius: 40px; text-decoration: none; transition: opacity 0.2s; }
+.nav-cta:hover { opacity: 0.85; }
+
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 2rem 5rem; position: relative; overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 100%, transparent 40%, black 100%);
+}
+.hero-glow { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(200,255,0,0.05) 0%, transparent 70%); pointer-events: none; }
+.hero-inner { max-width: 900px; margin: 0 auto; width: 100%; position: relative; z-index: 1; }
+.hero-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 2rem; padding: 6px 14px; border: 1px solid var(--accent-border); border-radius: 40px; background: var(--accent-dim); }
+.hero-title { font-family: 'Syne', sans-serif; font-size: clamp(52px, 9vw, 100px); font-weight: 800; color: var(--white); line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 1.5rem; }
+.hero-title .outline { -webkit-text-stroke: 1px rgba(240,237,230,0.25); color: transparent; }
+.hero-title .hi { color: var(--accent); }
+.hero-desc { font-size: clamp(15px, 2vw, 17px); font-weight: 300; color: var(--white-dim); max-width: 500px; line-height: 1.7; margin-bottom: 2.5rem; }
+.hero-actions { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--black); font-size: 14px; font-weight: 600; font-family: 'Syne', sans-serif; padding: 14px 28px; border-radius: 40px; text-decoration: none; transition: opacity 0.2s, transform 0.15s; }
+.btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn-ghost { font-size: 13px; color: var(--white-dim); text-decoration: none; display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
+.btn-ghost:hover { color: var(--white); }
+
+.container { max-width: 900px; margin: 0 auto; padding: 5rem 2rem; }
+.section-divider { border: none; border-top: 1px solid var(--border); }
+
+.label { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.25rem; }
+.label::before { content: ''; width: 20px; height: 1px; background: var(--accent); }
+
+.section-title { font-family: 'Syne', sans-serif; font-size: clamp(28px, 4vw, 44px); font-weight: 700; color: var(--white); line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1rem; }
+.section-desc { font-size: 15px; color: var(--white-dim); line-height: 1.75; max-width: 540px; font-weight: 300; }
+
+.dores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; margin-top: 3rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.dor-card { background: var(--black-2); padding: 1.5rem; transition: background 0.2s; }
+.dor-card:hover { background: var(--black-3); }
+.dor-num { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 10px; }
+.dor-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 6px; line-height: 1.3; }
+.dor-desc { font-size: 13px; color: var(--white-dim); line-height: 1.55; font-weight: 300; }
+
+.steps { margin-top: 3rem; display: flex; flex-direction: column; gap: 2px; }
+.step { background: var(--black-2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: border-color 0.2s; }
+.step:hover { border-color: var(--border-mid); }
+.step-header { display: flex; align-items: flex-start; gap: 1.5rem; padding: 1.75rem; }
+.step-num { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; min-width: 24px; margin-top: 3px; }
+.step-content { flex: 1; }
+.step-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; color: var(--white); margin-bottom: 6px; letter-spacing: -0.01em; }
+.step-desc { font-size: 13px; color: var(--white-dim); line-height: 1.65; font-weight: 300; }
+.step-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 1.75rem 1.5rem 4.25rem; }
+.step-tag { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border-mid); color: var(--white-dim); background: var(--black-3); letter-spacing: 0.02em; }
+
+.entregaveis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; margin-top: 3rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.entregavel { background: var(--black-2); padding: 1.5rem; position: relative; transition: background 0.2s; }
+.entregavel:hover { background: var(--black-3); }
+.entregavel::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 1px; background: var(--accent); opacity: 0; transition: opacity 0.2s; }
+.entregavel:hover::after { opacity: 0.6; }
+.entregavel-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 6px; letter-spacing: -0.01em; }
+.entregavel-desc { font-size: 12px; color: var(--white-dim); line-height: 1.55; font-weight: 300; }
+
+.peraquem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 3rem; }
+.peraquem-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; background: var(--black-2); transition: border-color 0.2s; }
+.peraquem-card:hover { border-color: var(--accent-border); }
+.peraquem-check { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-dim); border: 1px solid var(--accent-border); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 10px; color: var(--accent); font-weight: 700; }
+.peraquem-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 6px; line-height: 1.3; }
+.peraquem-desc { font-size: 13px; color: var(--white-dim); line-height: 1.6; font-weight: 300; }
+
+.cta-section { background: var(--black-2); border-top: 1px solid var(--border); padding: 7rem 2rem; text-align: center; position: relative; overflow: hidden; }
+.cta-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 500px; height: 300px; background: radial-gradient(ellipse, rgba(200,255,0,0.06) 0%, transparent 70%); pointer-events: none; }
+.cta-inner { max-width: 600px; margin: 0 auto; position: relative; z-index: 1; }
+.cta-title { font-family: 'Syne', sans-serif; font-size: clamp(30px, 5vw, 52px); font-weight: 800; color: var(--white); line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1rem; }
+.cta-title span { color: var(--accent); }
+.cta-desc { font-size: 15px; font-weight: 300; color: var(--white-dim); line-height: 1.7; margin-bottom: 2.5rem; }
+.cta-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: var(--black); font-size: 15px; font-weight: 700; font-family: 'Syne', sans-serif; padding: 18px 40px; border-radius: 40px; text-decoration: none; transition: opacity 0.2s, transform 0.15s; }
+.cta-btn:hover { opacity: 0.88; transform: translateY(-2px); }
+.cta-note { font-size: 12px; color: var(--white-faint); margin-top: 1.25rem; font-weight: 300; }
+
+footer { padding: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--border); }
+.footer-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: var(--white); letter-spacing: -0.02em; }
+.footer-brand span { color: var(--accent); }
+.footer-note { font-size: 12px; color: var(--white-faint); font-weight: 300; }
+
+@media (max-width: 600px) {
+  .hero { padding: 0 1.25rem 4rem; }
+  .container { padding: 4rem 1.25rem; }
+  .step-tags { padding-left: 1.75rem; }
+  footer { flex-direction: column; text-align: center; }
+  nav { padding: 1rem 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="https://arcade.ag" class="nav-logo">ARCADE<span>.</span></a>
+  <a href="#contato" class="nav-cta">Quero saber mais</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <span class="hero-badge">Produto — Arcade</span>
+    <h1 class="hero-title">
+      POWER<br>
+      <span class="outline">UP</span><br>
+      <span class="hi">STARTER</span>
+    </h1>
+    <p class="hero-desc">Clareza de marketing e processo comercial para negócios que já vendem — mas ainda não sabem como crescer de forma previsível.</p>
+    <div class="hero-actions">
+      <a href="#contato" class="btn-primary">Quero o Power Up →</a>
+      <a href="#como-funciona" class="btn-ghost">Ver como funciona ↓</a>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+<div class="container">
+  <span class="label">O problema</span>
+  <h2 class="section-title">Você vende.<br>Mas no improviso.</h2>
+  <p class="section-desc">A maioria dos negócios cresce por indicação até travar. Sem clareza de posicionamento, canais e processo comercial, o crescimento não escala.</p>
+  <div class="dores-grid">
+    <div class="dor-card">
+      <div class="dor-num">01</div>
+      <div class="dor-title">Sem direção de marketing</div>
+      <div class="dor-desc">Testa tudo, não sabe qual canal priorizar e não mede o que funciona</div>
+    </div>
+    <div class="dor-card">
+      <div class="dor-num">02</div>
+      <div class="dor-title">Cliente ideal indefinido</div>
+      <div class="dor-desc">Tenta falar com todo mundo e não convence ninguém de verdade</div>
+    </div>
+    <div class="dor-card">
+      <div class="dor-num">03</div>
+      <div class="dor-title">Sem processo comercial</div>
+      <div class="dor-desc">Vende por indicação, sem cadência, follow-up ou funil estruturado</div>
+    </div>
+    <div class="dor-card">
+      <div class="dor-num">04</div>
+      <div class="dor-title">Marketing que não converte</div>
+      <div class="dor-desc">Atrai lead mas perde na conversão — comunicação e vendas não se falam</div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+<div class="container" id="como-funciona">
+  <span class="label">Como funciona</span>
+  <h2 class="section-title">4 encontros.<br>Tudo construído junto.</h2>
+  <p class="section-desc">Não entregamos documento genérico. Construímos ao lado do seu negócio — e você sai com tudo pronto para usar.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-header">
+        <span class="step-num">01</span>
+        <div class="step-content">
+          <div class="step-title">Diagnóstico e raio-X do negócio</div>
+          <div class="step-desc">Entendemos como você vende hoje, de onde vêm seus clientes, o que já foi tentado e onde está o maior gargalo — na atração ou na conversão.</div>
+        </div>
+      </div>
+      <div class="step-tags">
+        <span class="step-tag">Escuta ativa</span>
+        <span class="step-tag">Análise de presença digital</span>
+        <span class="step-tag">Mapeamento de gargalos</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-header">
+        <span class="step-num">02</span>
+        <div class="step-content">
+          <div class="step-title">Posicionamento e atração</div>
+          <div class="step-desc">Definimos juntos quem é o cliente ideal, como você se posiciona, qual a mensagem principal, quais canais priorizar e como sua comunicação deve se parecer.</div>
+        </div>
+      </div>
+      <div class="step-tags">
+        <span class="step-tag">ICP definido</span>
+        <span class="step-tag">Tom de voz</span>
+        <span class="step-tag">Canais prioritários</span>
+        <span class="step-tag">Referência visual</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-header">
+        <span class="step-num">03</span>
+        <div class="step-content">
+          <div class="step-title">Processo comercial e conversão</div>
+          <div class="step-desc">Estruturamos seu funil, construímos a abordagem para inbound e outbound, definimos critérios de qualificação e criamos cadência de follow-up com mensagens prontas.</div>
+        </div>
+      </div>
+      <div class="step-tags">
+        <span class="step-tag">Funil estruturado</span>
+        <span class="step-tag">Pitch de abordagem</span>
+        <span class="step-tag">Cadência de follow-up</span>
+        <span class="step-tag">Qualificação de lead</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-header">
+        <span class="step-num">04</span>
+        <div class="step-content">
+          <div class="step-title">Entregáveis e plano de 60 dias</div>
+          <div class="step-desc">Apresentamos tudo finalizado, revisamos junto com você e entregamos um plano de 60 dias com prioridades e checklist semanal para executar sem travar.</div>
+        </div>
+      </div>
+      <div class="step-tags">
+        <span class="step-tag">Material finalizado</span>
+        <span class="step-tag">Plano de 60 dias</span>
+        <span class="step-tag">Checklist de execução</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+<div class="container">
+  <span class="label">O que você leva</span>
+  <h2 class="section-title">Pronto para usar.<br>No seu tom.</h2>
+  <p class="section-desc">Nada genérico. Cada entregável é construído para o seu contexto — formatado para você executar sem depender de ninguém para interpretar.</p>
+  <div class="entregaveis-grid">
+    <div class="entregavel">
+      <div class="entregavel-title">Perfil do cliente ideal</div>
+      <div class="entregavel-desc">ICP com critérios objetivos para parar de perder tempo com quem não fecha</div>
+    </div>
+    <div class="entregavel">
+      <div class="entregavel-title">Mensagem e tom de voz</div>
+      <div class="entregavel-desc">Como o negócio se apresenta e qual o diferencial real — de forma que convença</div>
+    </div>
+    <div class="entregavel">
+      <div class="entregavel-title">Mapa de canais</div>
+      <div class="entregavel-desc">Quais canais priorizar, por quê e como começar — sem desperdiçar energia</div>
+    </div>
+    <div class="entregavel">
+      <div class="entregavel-title">Processo comercial</div>
+      <div class="entregavel-desc">Funil, pitch e cadência de follow-up documentados para vender com consistência</div>
+    </div>
+    <div class="entregavel">
+      <div class="entregavel-title">Direção visual</div>
+      <div class="entregavel-desc">Referência de comunicação visual para atrair o cliente certo com consistência</div>
+    </div>
+    <div class="entregavel">
+      <div class="entregavel-title">Plano de 60 dias</div>
+      <div class="entregavel-desc">Próximos passos priorizados com checklist semanal para você já começar</div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+<div class="container">
+  <span class="label">Para quem é</span>
+  <h2 class="section-title">Você saiu do zero.<br>Mas ainda está no improviso.</h2>
+  <p class="section-desc">Power Up Starter não é para quem está começando. É para quem já tem algo funcionando e quer transformar isso em crescimento previsível.</p>
+  <div class="peraquem-grid">
+    <div class="peraquem-card">
+      <div class="peraquem-check">✓</div>
+      <div class="peraquem-title">Você vende mas não consegue escalar</div>
+      <div class="peraquem-desc">Tem clientes, tem receita — mas depende de indicação e não cresce de forma consistente</div>
+    </div>
+    <div class="peraquem-card">
+      <div class="peraquem-check">✓</div>
+      <div class="peraquem-title">Você tentou marketing e se frustrou</div>
+      <div class="peraquem-desc">Investiu em agência ou freelancer, não viu resultado e quer entender o que fazer antes de gastar de novo</div>
+    </div>
+    <div class="peraquem-card">
+      <div class="peraquem-check">✓</div>
+      <div class="peraquem-title">Você sente que está perdendo dinheiro</div>
+      <div class="peraquem-desc">Leads chegam mas não convertem — e você não sabe exatamente onde está o problema</div>
+    </div>
+  </div>
+</div>
+
+<section class="cta-section" id="contato">
+  <div class="cta-glow"></div>
+  <div class="cta-inner">
+    <span class="label" style="justify-content:center; margin-bottom: 1.25rem;">Próximo passo</span>
+    <h2 class="cta-title">Pronto para dar o <span>Power Up</span>?</h2>
+    <p class="cta-desc">Uma conversa rápida para entender o momento do seu negócio e ver se faz sentido para os dois lados.</p>
+    <a href="http://wa.me/5554981250482" class="cta-btn" target="_blank">Falar com a Arcade →</a>
+    <p class="cta-note">Sem compromisso. Sem pitch de vendas.</p>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-brand">ARCADE<span>.</span></span>
+  <span class="footer-note">Power Up Starter — arcade.ag — 2025</span>
+</footer>
+
+</body>
+</html>
